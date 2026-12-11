@@ -77,11 +77,55 @@ curl -X POST http://127.0.0.1:5000/gastos \
 
 Categorías válidas: Alimentación, Transporte, Vivienda, Servicios, Salud, Ocio y Otros.
 
+## Entorno de pruebas
+
+Las pruebas usan Pytest. Las pruebas unitarias e integración usan una base de datos temporal; las pruebas E2E usan Playwright y Chromium.
+
+Con el entorno virtual activado, instala las dependencias de desarrollo:
+
+```bash
+pip install -r requirements-dev.txt
+```
+
+Instala el navegador de Playwright una vez:
+
+```bash
+python -m playwright install chromium
+```
+
+Ejecuta las pruebas unitarias y de integración:
+
+```bash
+pytest tests/unit tests/integration -v
+```
+
+Ejecuta las pruebas E2E en modo headless (sin ventana del navegador):
+
+```bash
+pytest tests/e2e -v
+```
+
+Para ver el navegador mientras corren las pruebas:
+
+```bash
+pytest tests/e2e --headed -v
+```
+
+Para ejecutar toda la suite y generar un informe de cobertura:
+
+```bash
+pytest --cov=app --cov-report=term-missing
+```
+
+> **Nota sobre las pruebas E2E:** la fixture inicia Flask en un puerto dinámico, pero actualmente las pruebas usan rutas relativas (`page.goto("/")` y solicitudes como `page.request.post("/gastos")`) sin configurar una URL base. Es necesario conectar esas operaciones con la URL de `live_server` para que las pruebas E2E puedan ejecutarse correctamente.
+
 ## Estructura
 
 ```text
 app.py                 Backend Flask y acceso a SQLite
 requirements.txt       Dependencias
+requirements-dev.txt   Dependencias de desarrollo y pruebas
+tests/                 Pruebas unitarias, de integración y E2E
 templates/             Plantillas HTML
 static/css/styles.css  Estilos
 ```
